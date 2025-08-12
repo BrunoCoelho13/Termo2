@@ -1,0 +1,1460 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Termo 2 por Bruno</title>
+    <style>
+        :root {
+            --bg: #0f1020;
+            --card: #0f1724;
+            --text: #e6eef8;
+            --muted: #9aa8bf;
+            --green: #7dd3a6;
+            --yellow: #facc15;
+            --gray: #6b7280;
+            --accent: #f472b6;
+            font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            background: linear-gradient(180deg, #071025 0%, #0b1220 100%);
+            color: var(--text)
+        }
+
+        .wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 28px
+        }
+
+        .card {
+            width: min(760px, 96vw);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 6px 24px rgba(2, 6, 23, 0.6)
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            gap: 14px
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 20px
+        }
+
+        p.lead {
+            margin: 6px 0 18px;
+            color: var(--muted)
+        }
+
+        /* Grid */
+        .grid {
+            display: grid;
+            grid-template-rows: repeat(6, 1fr);
+            gap: 8px;
+            margin-bottom: 18px
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px
+        }
+
+        .tile {
+            height: 64px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.02);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 28px;
+            letter-spacing: 6px;
+            color: var(--text);
+            border: 2px solid transparent;
+            transition: all .2s ease
+        }
+
+        .tile.filled {
+            border-color: rgba(255, 255, 255, 0.03)
+        }
+
+        .tile.flip {
+            transform: rotateX(0);
+            animation: flip .5s ease forwards
+        }
+
+        @keyframes flip {
+            0% {
+                transform: rotateX(0)
+            }
+
+            50% {
+                transform: rotateX(90deg)
+            }
+
+            100% {
+                transform: rotateX(0)
+            }
+        }
+
+        .keyboard {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            user-select: none
+        }
+
+        .keyrow {
+            display: flex;
+            gap: 8px;
+            justify-content: center
+        }
+
+        .key {
+            padding: 10px 12px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.03);
+            min-width: 42px;
+            text-align: center;
+            font-weight: 700;
+            cursor: pointer
+        }
+
+        .key.wide {
+            min-width: 70px
+        }
+
+        .key.small {
+            min-width: 34px;
+            padding: 8px
+        }
+
+        /* colors */
+        .green {
+            background: linear-gradient(180deg, var(--green), #34d399);
+            color: #022c1a
+        }
+
+        .yellow {
+            background: linear-gradient(180deg, var(--yellow), #f59e0b);
+            color: #3d2e00
+        }
+
+        .gray {
+            background: linear-gradient(180deg, var(--gray), #374151);
+            color: #e6eef8
+        }
+
+        footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .buttons {
+            display: flex;
+            gap: 8px
+        }
+
+        button.btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer
+        }
+
+        button.btn.accent {
+            background: linear-gradient(90deg, #ff7ab6, #f472b6);
+            border: 0;
+            color: #041019
+        }
+
+        @media (max-width:520px) {
+            .tile {
+                height: 52px;
+                font-size: 20px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <div class="card" role="application" aria-label="Termo - jogo">
+            <header>
+                <div
+                    style="width:46px;height:46px;border-radius:10px;background:linear-gradient(90deg,#f472b6,#ff7ab6);display:flex;align-items:center;justify-content:center;font-weight:800;color:#041019">
+                    T</div>
+                <div>
+                    <h1>Termo2 feito por Bruno (5 letras)</h1>
+                    <p class="lead">Amarelo significa que a letra existe, e verde ela existe e está no lugar certo</p>
+                </div>
+            </header>
+
+            <main>
+                <div id="grid" class="grid" aria-hidden="false"></div>
+
+                <div id="keyboard" class="keyboard" aria-hidden="false"></div>
+            </main>
+
+            <footer>
+                <div class="buttons">
+                    <button id="newBtn" class="btn">Nova palavra</button>
+                    <button id="shareBtn" class="btn">Compartilhar</button>
+                </div>
+                <div id="msg" aria-live="polite"></div>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        const WORDS = [
+            "citar",
+            "cisão",
+            "cesta",
+            "ciúme",
+            "sonso",
+            "deter",
+            "vazio",
+            "atuar",
+            "velho",
+            "gente",
+            "tende",
+            "haste",
+            "ficar",
+            "adiar",
+            "humor",
+            "revel",
+            "ideal",
+            "fonte",
+            "sulco",
+            "ponto",
+            "árduo",
+            "labor",
+            "igual",
+            "marco",
+            "senão",
+            "exato",
+            "vemos",
+            "remir",
+            "terno",
+            "feixe",
+            "amplo",
+            "hiato",
+            "tanto",
+            "capaz",
+            "lavra",
+            "cauda",
+            "débil",
+            "relva",
+            "ciclo",
+            "inata",
+            "ótica",
+            "tenra",
+            "jovem",
+            "varão",
+            "gesto",
+            "ambos",
+            "chuva",
+            "raiva",
+            "pouco",
+            "coçar",
+            "caçar",
+            "toada",
+            "vácuo",
+            "sonsa",
+            "apoio",
+            "velar",
+            "imune",
+            "série",
+            "vimos",
+            "algum",
+            "xeque",
+            "farão",
+            "feito",
+            "horda",
+            "fusão",
+            "carro",
+            "advém",
+            "entre",
+            "leito",
+            "coesa",
+            "probo",
+            "minha",
+            "sente",
+            "cruel",
+            "doido",
+            "trama",
+            "sorte",
+            "frase",
+            "anuir",
+            "lazer",
+            "brisa",
+            "ímpar",
+            "verso",
+            "torço",
+            "chata",
+            "rigor",
+            "massa",
+            "botar",
+            "prece",
+            "blasé",
+            "pegar",
+            "maior",
+            "dorso",
+            "seita",
+            "fauna",
+            "moção",
+            "signo",
+            "furor",
+            "preso",
+            "áurea",
+            "covil",
+            "livro",
+            "credo",
+            "agora",
+            "plano",
+            "vetor",
+            "liame",
+            "casto",
+            "comer",
+            "flora",
+            "morar",
+            "praia",
+            "ocaso",
+            "saiba",
+            "senda",
+            "adeus",
+            "pecha",
+            "nunca",
+            "dócil",
+            "faina",
+            "aliás",
+            "peste",
+            "houve",
+            "árido",
+            "setor",
+            "ambas",
+            "manha",
+            "ardor",
+            "mudar",
+            "peixe",
+            "parte",
+            "visse",
+            "rezar",
+            "vírus",
+            "antro",
+            "meses",
+            "risco",
+            "salvo",
+            "vulto",
+            "pajem",
+            "junto",
+            "saída",
+            "breve",
+            "beata",
+            "campo",
+            "vasto",
+            "aceso",
+            "ótimo",
+            "avaro",
+            "morro",
+            "grupo",
+            "estão",
+            "antes",
+            "sinal",
+            "reger",
+            "banzo",
+            "andar",
+            "conta",
+            "prado",
+            "lenda",
+            "áureo",
+            "anais",
+            "acima",
+            "opção",
+            "serão",
+            "segue",
+            "oxalá",
+            "festa",
+            "fugir",
+            "verbo",
+            "chulo",
+            "rapaz",
+            "leite",
+            "vilão",
+            "birra",
+            "motim",
+            "nação",
+            "texto",
+            "treta",
+            "brava",
+            "fruir",
+            "índio",
+            "tirar",
+            "parar",
+            "átomo",
+            "fitar",
+            "ídolo",
+            "puxar",
+            "jazia",
+            "traga",
+            "tenso",
+            "gerir",
+            "reino",
+            "filho",
+            "alude",
+            "prazo",
+            "átrio",
+            "tosco",
+            "prova",
+            "norma",
+            "turba",
+            "bônus",
+            "época",
+            "exame",
+            "manhã",
+            "voraz",
+            "corpo",
+            "sarça",
+            "preto",
+            "acesa",
+            "cheio",
+            "bando",
+            "malta",
+            "arcar",
+            "aonde",
+            "ligar",
+            "fatos",
+            "nosso",
+            "magia",
+            "sinhá",
+            "anciã",
+            "psico",
+            "quase",
+            "cópia",
+            "venal",
+            "avião",
+            "fatal",
+            "certa",
+            "longe",
+            "logro",
+            "praga",
+            "dessa",
+            "afora",
+            "quota",
+            "nível",
+            "fixar",
+            "oásis",
+            "apego",
+            "mente",
+            "messe",
+            "sexta",
+            "pompa",
+            "nódoa",
+            "lidar",
+            "perda",
+            "coito",
+            "alado",
+            "tocar",
+            "apelo",
+            "parca",
+            "sumir",
+            "caixa",
+            "jirau",
+            "verve",
+            "fraco",
+            "soldo",
+            "livre",
+            "tinha",
+            "glosa",
+            "vezes",
+            "porta",
+            "lindo",
+            "firme",
+            "grave",
+            "solto",
+            "bater",
+            "cânon",
+            "opaco",
+            "faixa",
+            "astro",
+            "salve",
+            "sabia",
+            "irmão",
+            "virão",
+            "besta",
+            "turva",
+            "doído",
+            "atual",
+            "trupe",
+            "fenda",
+            "navio",
+            "supra",
+            "elite",
+            "grata",
+            "deixa",
+            "pardo",
+            "exijo",
+            "alçar",
+            "autor",
+            "junco",
+            "parva",
+            "pique",
+            "curso",
+            "cioso",
+            "viria",
+            "bicho",
+            "douto",
+            "bioma",
+            "macio",
+            "desta",
+            "pagão",
+            "ético",
+            "aluno",
+            "reses",
+            "ficha",
+            "chato",
+            "cousa",
+            "calda",
+            "menos",
+            "posto",
+            "abuso",
+            "rádio",
+            "caber",
+            "vídeo",
+            "locus",
+            "supor",
+            "culpa",
+            "judeu",
+            "lápis",
+            "verba",
+            "zelar",
+            "super",
+            "drops",
+            "gosto",
+            "suave",
+            "calão",
+            "retém",
+            "extra",
+            "advir",
+            "privê",
+            "agudo",
+            "molho",
+            "júlia",
+            "torso",
+            "baixo",
+            "vosso",
+            "facho",
+            "vinha",
+            "piada",
+            "peito",
+            "turma",
+            "pódio",
+            "passa",
+            "ígneo",
+            "sítio",
+            "ruína",
+            "asilo",
+            "light",
+            "combo",
+            "traço",
+            "órfão",
+            "ávida",
+            "estio",
+            "pilar",
+            "turvo",
+            "louça",
+            "chama",
+            "ações",
+            "forem",
+            "mosto",
+            "pisar",
+            "refém",
+            "amena",
+            "páreo",
+            "poeta",
+            "mesma",
+            "brabo",
+            "ereto",
+            "acolá",
+            "museu",
+            "finda",
+            "lasso",
+            "local",
+            "metiê",
+            "meigo",
+            "medir",
+            "optar",
+            "busca",
+            "drama",
+            "teste",
+            "poema",
+            "tento",
+            "surja",
+            "facto",
+            "autos",
+            "cútis",
+            "clima",
+            "coral",
+            "rumor",
+            "folga",
+            "rouca",
+            "aviso",
+            "geral",
+            "paira",
+            "cocho",
+            "hobby",
+            "amiga",
+            "calmo",
+            "pedra",
+            "idoso",
+            "boato",
+            "urgia",
+            "feroz",
+            "cetro",
+            "tacha",
+            "rubro",
+            "volta",
+            "feudo",
+            "pacto",
+            "móvel",
+            "lição",
+            "crime",
+            "monge",
+            "açude",
+            "clean",
+            "ateia",
+            "golpe",
+            "daqui",
+            "tetra",
+            "ponha",
+            "artur",
+            "riste",
+            "ecoar",
+            "ébano",
+            "carta",
+            "corso",
+            "casar",
+            "bença",
+            "natal",
+            "manga",
+            "monte",
+            "falha",
+            "cacho",
+            "verde",
+            "aroma",
+            "plumo",
+            "saldo",
+            "vigia",
+            "itens",
+            "conto",
+            "fazia",
+            "briga",
+            "vetar",
+            "grama",
+            "hoste",
+            "escol",
+            "tribo",
+            "pasmo",
+            "tarde",
+            "mangá",
+            "fórum",
+            "letal",
+            "única",
+            "amada",
+            "rival",
+            "troça",
+            "chefe",
+            "pedro",
+            "ornar",
+            "vento",
+            "sósia",
+            "súcia",
+            "fruto",
+            "civil",
+            "roupa",
+            "venha",
+            "úteis",
+            "penta",
+            "plaga",
+            "nuvem",
+            "sarau",
+            "pinho",
+            "plebe",
+            "tchau",
+            "órgão",
+            "areia",
+            "swing",
+            "átimo",
+            "jogar",
+            "cover",
+            "vazão",
+            "cargo",
+            "nesse",
+            "virar",
+            "lesse",
+            "berro",
+            "jejum",
+            "arado",
+            "macro",
+            "stand",
+            "seixo",
+            "finjo",
+            "axila",
+            "fosso",
+            "magna",
+            "perto",
+            "catre",
+            "rocha",
+            "gíria",
+            "farta",
+            "mídia",
+            "beijo",
+            "tiver",
+            "varoa",
+            "légua",
+            "inter",
+            "troca",
+            "tição",
+            "bruto",
+            "tutor",
+            "bruta",
+            "calor",
+            "todas",
+            "deste",
+            "traje",
+            "renda",
+            "close",
+            "gabar",
+            "trato",
+            "assar",
+            "pomar",
+            "tenha",
+            "porte",
+            "perco",
+            "surto",
+            "guria",
+            "amado",
+            "viram",
+            "vadio",
+            "nessa",
+            "dança",
+            "estro",
+            "arfar",
+            "santo",
+            "rural",
+            "âmbar",
+            "verão",
+            "feita",
+            "nesta",
+            "xucro",
+            "silvo",
+            "odiar",
+            "canso",
+            "depor",
+            "mamãe",
+            "vista",
+            "logos",
+            "fossa",
+            "laudo",
+            "bazar",
+            "aviar",
+            "vedar",
+            "canto",
+            "grota",
+            "recém",
+            "marca",
+            "pavor",
+            "etapa",
+            "cheia",
+            "negar",
+            "chula",
+            "cenho",
+            "salmo",
+            "bolsa",
+            "irado",
+            "cerca",
+            "cifra",
+            "densa",
+            "minar",
+            "ágape",
+            "clero",
+            "visto",
+            "ferpa",
+            "cinto",
+            "régio",
+            "coroa",
+            "bucho",
+            "sofia",
+            "vagar",
+            "burra",
+            "urdir",
+            "horto",
+            "molde",
+            "invés",
+            "letra",
+            "ruído",
+            "largo",
+            "segar",
+            "lesão",
+            "quais",
+            "proto",
+            "folha",
+            "paiol",
+            "sótão",
+            "esgar",
+            "símio",
+            "jazer",
+            "velha",
+            "penso",
+            "pugna",
+            "final",
+            "úbere",
+            "morfo",
+            "trago",
+            "fundo",
+            "deram",
+            "lesto",
+            "pasma",
+            "narco",
+            "vasta",
+            "podar",
+            "ceita",
+            "queda",
+            "olhos",
+            "ufano",
+            "álamo",
+            "ardis",
+            "troço",
+            "troco",
+            "linha",
+            "piche",
+            "apear",
+            "úmido",
+            "viger",
+            "folia",
+            "frota",
+            "pólis",
+            "preço",
+            "bulir",
+            "mocho",
+            "neste",
+            "ileso",
+            "áudio",
+            "peita",
+            "outra",
+            "resto",
+            "disso",
+            "farol",
+            "manto",
+            "matar",
+            "monta",
+            "cosmo",
+            "redor",
+            "chave",
+            "seiva",
+            "chaga",
+            "barro",
+            "bolso",
+            "cível",
+            "mover",
+            "misto",
+            "falsa",
+            "lábia",
+            "retro",
+            "limpo",
+            "vazia",
+            "louca",
+            "logia",
+            "nácar",
+            "nariz",
+            "veloz",
+            "campa",
+            "justa",
+            "banto",
+            "barão",
+            "bedel",
+            "lutar",
+            "louro",
+            "álbum",
+            "mimar",
+            "macho",
+            "sabor",
+            "gemer",
+            "samba",
+            "punha",
+            "axial",
+            "dados",
+            "porca",
+            "toque",
+            "lucro",
+            "coevo",
+            "arroz",
+            "zumbi",
+            "longo",
+            "calça",
+            "enjoo",
+            "venho",
+            "calvo",
+            "findo",
+            "salva",
+            "rente",
+            "subir",
+            "farto",
+            "urgir",
+            "diabo",
+            "pagar",
+            "lousa",
+            "baixa",
+            "xampu",
+            "firma",
+            "solta",
+            "pluma",
+            "sabiá",
+            "ousar",
+            "valer",
+            "bruxa",
+            "sexto",
+            "sacar",
+            "fazes",
+            "torna",
+            "forro",
+            "sigla",
+            "repor",
+            "fátuo",
+            "reler",
+            "fugiu",
+            "choça",
+            "gueto",
+            "lento",
+            "hífen",
+            "cardo",
+            "demão",
+            "bugre",
+            "pular",
+            "canil",
+            "focar",
+            "corte",
+            "corar",
+            "vário",
+            "custo",
+            "feira",
+            "voilà",
+            "mania",
+            "nesga",
+            "míope",
+            "rácio",
+            "versa",
+            "sadio",
+            "ferir",
+            "modal",
+            "sócio",
+            "tumba",
+            "harém",
+            "sugar",
+            "penca",
+            "digna",
+            "puído",
+            "ceifa",
+            "pátio",
+            "vital",
+            "calma",
+            "bravo",
+            "parco",
+            "favor",
+            "outro",
+            "tecer",
+            "pulha",
+            "vivaz",
+            "reter",
+            "terra",
+            "sábia",
+            "ameno",
+            "viver",
+            "tendo",
+            "único",
+            "força",
+            "valia",
+            "laico",
+            "passo",
+            "grato",
+            "achar",
+            "noção",
+            "nicho",
+            "carma",
+            "rever",
+            "possa",
+            "papel",
+            "nossa",
+            "ranço",
+            "pobre",
+            "rogar",
+            "noite",
+            "façam",
+            "prime",
+            "fardo",
+            "dúbio",
+            "farsa",
+            "ativo",
+            "coeso",
+            "fator",
+            "épico",
+            "anelo",
+            "óbito",
+            "selar",
+            "claro",
+            "líder",
+            "sesta",
+            "leigo",
+            "sinto",
+            "sério",
+            "puder",
+            "ébrio",
+            "mágoa",
+            "acaso",
+            "guisa",
+            "fluir",
+            "reaça",
+            "afago",
+            "ímpio",
+            "lugar",
+            "platô",
+            "temer",
+            "abrir",
+            "garbo",
+            "praxe",
+            "união",
+            "obter",
+            "gerar",
+            "burro",
+            "matiz",
+            "óbvio",
+            "afins",
+            "cisma",
+            "bruma",
+            "pleno",
+            "êxodo",
+            "crise",
+            "vênia",
+            "álibi",
+            "tédio",
+            "fluxo",
+            "ritmo",
+            "senil",
+            "morte",
+            "havia",
+            "levar",
+            "olhar",
+            "enfim",
+            "casta",
+            "tomar",
+            "visão",
+            "gênio",
+            "prumo",
+            "ouvir",
+            "parvo",
+            "brega",
+            "cabal",
+            "reles",
+            "falta",
+            "todos",
+            "revés",
+            "valha",
+            "jeito",
+            "pudor",
+            "denso",
+            "dogma",
+            "neném",
+            "louco",
+            "atrás",
+            "regra",
+            "ordem",
+            "limbo",
+            "pedir",
+            "feliz",
+            "homem",
+            "mercê",
+            "clava",
+            "impor",
+            "banal",
+            "usura",
+            "ajuda",
+            "round",
+            "coisa",
+            "juízo",
+            "forma",
+            "legal",
+            "sábio",
+            "certo",
+            "servo",
+            "falar",
+            "falso",
+            "prosa",
+            "tenro",
+            "pífio",
+            "desse",
+            "presa",
+            "posso",
+            "cunho",
+            "herói",
+            "devir",
+            "vendo",
+            "viril",
+            "fácil",
+            "ontem",
+            "valor",
+            "visar",
+            "manso",
+            "linda",
+            "meiga",
+            "boçal",
+            "seara",
+            "hábil",
+            "mútuo",
+            "saber",
+            "casal",
+            "graça",
+            "xibiu",
+            "óbice",
+            "ávido",
+            "dizer",
+            "ardil",
+            "pesar",
+            "estar",
+            "dever",
+            "causa",
+            "tenaz",
+            "sendo",
+            "ainda",
+            "pária",
+            "crivo",
+            "coser",
+            "brado",
+            "temor",
+            "genro",
+            "comum",
+            "ápice",
+            "posse",
+            "prole",
+            "ânimo",
+            "assaz",
+            "ceder",
+            "corja",
+            "pauta",
+            "detém",
+            "fugaz",
+            "censo",
+            "ânsia",
+            "culto",
+            "digno",
+            "atroz",
+            "mundo",
+            "forte",
+            "mesmo",
+            "vulgo",
+            "vício",
+            "gleba",
+            "saúde",
+            "criar",
+            "cozer",
+            "sagaz",
+            "âmago",
+            "termo",
+            "negro",
+            "êxito",
+            "mexer",
+            "nobre",
+            "senso",
+            "afeto",
+            "ética",
+            "algoz",
+            "plena",
+            "fazer",
+            "assim",
+            "tênue",
+            "mútua",
+            "sobre",
+            "aquém",
+            "vigor",
+            "seção",
+            "poder",
+            "sutil",
+            "porém",
+            "fosse",
+            "cerne",
+            "ideia",
+            "sanar",
+            "audaz",
+            "moral",
+            "inato",
+            "quiçá",
+            "desde",
+            "muito",
+            "justo",
+            "sonho",
+            "honra",
+            "torpe",
+            "razão",
+            "amigo",
+            "ícone",
+            "égide",
+            "etnia",
+            "fútil",
+            "anexo",
+            "dengo",
+            "tange",
+            "haver",
+            "lapso",
+            "então",
+            "expor",
+            "tempo"
+        ].map(w => w.toUpperCase()).filter(w => w.length === 5);
+
+        // Escolhe palavra do dia via um seed por dia (para ter consistência diária)
+        function pickWordOfDay() {
+            const start = new Date(Date.UTC(2024, 0, 1)); // base
+            const today = new Date();
+            const diffDays = Math.floor((Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) - Date.UTC(start.getFullYear(), start.getMonth(), start.getDate())) / (1000 * 60 * 60 * 24));
+            return WORDS[diffDays % WORDS.length];
+        }
+
+        // Você pode alternar para random usando: const ANSWER = WORDS[Math.floor(Math.random()*WORDS.length)];
+        let ANSWER = pickWordOfDay();
+        let gridEl = document.getElementById('grid');
+        let keyboardEl = document.getElementById('keyboard');
+        let msgEl = document.getElementById('msg');
+
+        // estado
+        let row = 0, col = 0;
+        const MAX_ROWS = 6, COLS = 5;
+        const board = Array.from({ length: MAX_ROWS }, () => Array(COLS).fill(''));
+
+        // cria grade
+        function createGrid() {
+            gridEl.innerHTML = '';
+            for (let r = 0; r < MAX_ROWS; r++) {
+                const rowEl = document.createElement('div'); rowEl.className = 'row';
+                for (let c = 0; c < COLS; c++) {
+                    const tile = document.createElement('div');
+                    tile.className = 'tile';
+                    tile.id = `tile-${r}-${c}`;
+                    rowEl.appendChild(tile);
+                }
+                gridEl.appendChild(rowEl);
+            }
+        }
+
+        // teclado
+        const KEYS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
+        const keyState = {}; // letter -> 'green'|'yellow'|'gray'
+
+        function createKeyboard() {
+            keyboardEl.innerHTML = '';
+            KEYS.forEach((rowKeys, i) => {
+                const kr = document.createElement('div'); kr.className = 'keyrow';
+                if (i === 2) {
+                    const enter = document.createElement('div'); enter.className = 'key wide'; enter.textContent = 'ENTER'; enter.dataset.key = 'Enter'; enter.addEventListener('click', onKeyClick); kr.appendChild(enter);
+                }
+                for (const ch of rowKeys) {
+                    const k = document.createElement('div'); k.className = 'key'; k.textContent = ch; k.dataset.key = ch; k.addEventListener('click', onKeyClick); kr.appendChild(k);
+                }
+                if (i === 2) {
+                    const bs = document.createElement('div'); bs.className = 'key wide'; bs.textContent = '⌫'; bs.dataset.key = 'Backspace'; bs.addEventListener('click', onKeyClick); kr.appendChild(bs);
+                }
+                keyboardEl.appendChild(kr);
+            });
+        }
+
+        function onKeyClick(e) {
+            const key = e.currentTarget.dataset.key;
+            handleInput(key);
+        }
+
+        // update tile visuals
+        function updateTiles() {
+            for (let r = 0; r < MAX_ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const t = document.getElementById(`tile-${r}-${c}`);
+                    t.textContent = board[r][c] || '';
+                    if (board[r][c]) t.classList.add('filled'); else t.classList.remove('filled');
+                }
+            }
+        }
+
+        function setMessage(txt, timeout = 3000) {
+            msgEl.textContent = txt;
+            if (timeout) setTimeout(() => { if (msgEl.textContent === txt) msgEl.textContent = ''; }, timeout);
+        }
+
+        function handleInput(key) {
+            if (key === 'Enter') {
+                submitGuess();
+                return;
+            }
+            if (key === 'Backspace') {
+                if (col > 0) { col--; board[row][col] = ''; updateTiles(); }
+                return;
+            }
+            if (typeof key === 'string' && key.length === 1 && key.match(/[A-Za-zÀ-ÿ]/)) {
+                if (col < COLS) { board[row][col] = key.toUpperCase(); col++; updateTiles(); }
+            }
+        }
+
+        function submitGuess() {
+            const guess = board[row].join('');
+            if (guess.length < COLS) { setMessage('Palavra incompleta'); return; }
+            if (!isValidWord(guess)) { setMessage('Palavra não está na lista (exemplo).'); return; }
+
+            // avaliar
+            const result = evaluateGuess(guess, ANSWER);
+            // anima e pinta
+            for (let c = 0; c < COLS; c++) {
+                const tile = document.getElementById(`tile-${row}-${c}`);
+                (function (tile, r) {
+                    setTimeout(() => {
+                        tile.classList.add('flip');
+                        tile.classList.add(result[c]);
+                        tile.style.borderColor = 'transparent';
+                        // atualiza teclado
+                        const letter = board[row][r];
+                        updateKeyState(letter, result[r]);
+                        renderKeyboardColors();
+                    }, 250 * c);
+                })(tile, c);
+            }
+
+            if (result.every(s => s === 'green')) {
+                setTimeout(() => { setMessage(`Acertou! A palavra era ${ANSWER}.`, 8000); }, 250 * COLS);
+                // bloquear entradas
+                row = MAX_ROWS; return;
+            }
+
+            row++; col = 0;
+            if (row === MAX_ROWS) {
+                setTimeout(() => { setMessage(`Fim de jogo! A palavra era ${ANSWER}.`, 8000); }, 250 * COLS);
+            }
+        }
+
+        function isValidWord(w) {
+            // No jogo real você teria uma lista maior. Aqui usamos WORDS como validação mínima.
+            return WORDS.includes(w);
+        }
+
+        // retorna array de 'green'|'yellow'|'gray'
+        function evaluateGuess(guess, answer) {
+            guess = guess.toUpperCase(); answer = answer.toUpperCase();
+            const res = Array(COLS).fill('gray');
+            const answerLetters = answer.split('');
+
+            // primeiro passe: verdes
+            for (let i = 0; i < COLS; i++) {
+                if (guess[i] === answer[i]) { res[i] = 'green'; answerLetters[i] = null; }
+            }
+            // segundo passe: amarelos
+            for (let i = 0; i < COLS; i++) {
+                if (res[i] === 'green') continue;
+                const idx = answerLetters.indexOf(guess[i]);
+                if (idx !== -1) { res[i] = 'yellow'; answerLetters[idx] = null; }
+            }
+            return res;
+        }
+
+        function updateKeyState(letter, newState) {
+            const prev = keyState[letter];
+            if (prev === 'green') return; // verde é o mais forte
+            if (prev === 'yellow' && newState === 'gray') return; // não rebaixar
+            keyState[letter] = newState;
+        }
+
+        function renderKeyboardColors() {
+            const keys = keyboardEl.querySelectorAll('.key');
+            keys.forEach(k => {
+                const ch = k.dataset.key;
+                const state = keyState[ch] || null;
+                k.classList.remove('green', 'yellow', 'gray');
+                if (state) k.classList.add(state);
+            });
+        }
+
+        // eventos do teclado físico
+        window.addEventListener('keydown', (e) => {
+            if (row >= MAX_ROWS) return;
+            const k = e.key;
+            if (k === 'Enter' || k === 'Backspace') {
+                handleInput(k); e.preventDefault(); return;
+            }
+            if (k.length === 1 && k.match(/[A-Za-zÀ-ÿ]/)) {
+                handleInput(k); e.preventDefault(); return;
+            }
+        });
+
+        // botões de interface
+        document.getElementById('newBtn').addEventListener('click', () => {
+            // escolhe aleatória e reseta
+            ANSWER = WORDS[Math.floor(Math.random() * WORDS.length)];
+            resetGame();
+            setMessage('Nova palavra escolhida (aleatória).', 2500);
+        });
+
+        document.getElementById('shareBtn').addEventListener('click', () => {
+            const text = buildShareText();
+            navigator.clipboard?.writeText(text).then(() => {
+                setMessage('Resultado copiado para a área de transferência.');
+            }).catch(() => setMessage('Não foi possível copiar.'));
+        });
+
+        function buildShareText() {
+            let out = `Termo — tentativa: `;
+            for (let r = 0; r < MAX_ROWS; r++) {
+                if (!board[r].some(ch => ch)) break;
+                const rowResult = [];
+                for (let c = 0; c < COLS; c++) {
+                    const tile = document.getElementById(`tile-${r}-${c}`);
+                    if (tile.classList.contains('green')) rowResult.push('🟩');
+                    else if (tile.classList.contains('yellow')) rowResult.push('🟨');
+                    else rowResult.push('⬜');
+                }
+                out += '\n' + rowResult.join('');
+            }
+            out += `\n${location.href}`;
+            return out;
+        }
+
+        function resetGame() {
+            row = 0; col = 0; keyState = {};
+            for (let r = 0; r < MAX_ROWS; r++) for (let c = 0; c < COLS; c++) board[r][c] = '';
+            createGrid(); createKeyboard(); renderKeyboardColors(); updateTiles(); msgEl.textContent = '';
+        }
+
+        // inicia
+        createGrid(); createKeyboard(); updateTiles();
+
+        // dica para devs: mostrar palavra no console (remova em produção)
+        console.log('Palavra (DEBUG):', ANSWER);
+    </script>
+</body>
+
+</html>
